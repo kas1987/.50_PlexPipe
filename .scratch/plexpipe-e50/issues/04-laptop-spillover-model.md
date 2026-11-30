@@ -2,8 +2,8 @@
 
 Triage: needs-triage
 
-Type: grilling  
-Status: resolved  
+Type: grilling
+Status: resolved
 Blocked by: 02
 
 ## Question

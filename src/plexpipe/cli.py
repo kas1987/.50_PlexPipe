@@ -35,8 +35,11 @@ def paths_group() -> None:
     """Path reachability checks."""
 
 
-def _report_path_status(server: PlexServer, label: str, path: str) -> None:
+def _report_path_status(server: PlexServer | None, label: str, path: str) -> None:
     os_ok = Path(path).exists()
+    if server is None:
+        click.echo(f"{label}\t{path}\tos={os_ok}\tplex_browse=unavailable")
+        return
     try:
         plex_ok = server.isBrowsable(path)
     except Exception as exc:  # noqa: BLE001 — surface Plex errors to operator
@@ -52,12 +55,17 @@ def paths_check() -> None:
         cfg = load_roots()
     except SystemExit as exc:
         raise click.ClickException(str(exc)) from exc
+    click.echo("## configured libraries (roots.yaml)")
     try:
         server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
     except Exception as exc:  # noqa: BLE001
-        raise click.ClickException(f"Plex connection failed: {exc}") from exc
+        for name, path in cfg.libraries.items():
+            _report_path_status(None, name, str(path))
+        click.echo("\n## plex library locations")
+        raise click.ClickException(
+            f"Plex connection failed; live library locations could not be checked: {exc}"
+        ) from exc
 
-    click.echo("## configured libraries (roots.yaml)")
     for name, path in cfg.libraries.items():
         _report_path_status(server, name, str(path))
 
@@ -137,12 +145,18 @@ def scan_cmd(section_key: int, apply: bool, path: str | None) -> None:
     if not apply:
         click.echo("Dry run. Pass --apply to scan.")
         return
-    cfg = load_roots()
-    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
-    section = server.library.sectionByID(section_key)
-    if path:
-        section.update(path=path)
-        click.echo(f"Partial scan started: {section.title} path={path}")
-    else:
-        section.update()
-        click.echo(f"Scan started: {section.title}")
+    try:
+        cfg = load_roots()
+    except SystemExit as exc:
+        raise click.ClickException(str(exc)) from exc
+    try:
+        server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+        section = server.library.sectionByID(section_key)
+        if path:
+            section.update(path=path)
+            click.echo(f"Partial scan started: {section.title} path={path}")
+        else:
+            section.update()
+            click.echo(f"Scan started: {section.title}")
+    except Exception as exc:  # noqa: BLE001 — keep Plex failures actionable at the CLI boundary
+        raise click.ClickException(f"Plex scan failed for section {section_key}: {exc}") from exc

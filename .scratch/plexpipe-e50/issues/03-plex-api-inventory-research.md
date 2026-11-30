@@ -2,8 +2,8 @@
 
 Triage: needs-triage
 
-Type: research  
-Status: resolved  
+Type: research
+Status: resolved
 Blocked by:
 
 ## Question

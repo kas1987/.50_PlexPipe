@@ -2,8 +2,8 @@
 
 Triage: needs-triage
 
-Type: task  
-Status: resolved  
+Type: task
+Status: resolved
 Blocked by: 02
 
 ## Question

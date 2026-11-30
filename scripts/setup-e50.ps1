@@ -10,15 +10,28 @@ if (-not (Test-Path "$Runtime\config\roots.yaml") -and (Test-Path "$Runtime\conf
 $VenvPlex = Join-Path $RepoRoot ".venv\Scripts\plexpipe.exe"
 if (-not (Test-Path $VenvPlex)) {
   Push-Location $RepoRoot
-  python -m venv .venv
-  .\.venv\Scripts\pip install -e . -q
-  Pop-Location
+  try {
+    python -m venv .venv
+    if ($LASTEXITCODE -ne 0) { throw "python -m venv failed with exit code $LASTEXITCODE" }
+    .\.venv\Scripts\pip install -e . -q
+    if ($LASTEXITCODE -ne 0) { throw "pip install failed with exit code $LASTEXITCODE" }
+  }
+  finally {
+    Pop-Location
+  }
 }
 
 Push-Location $RepoRoot
-.\.venv\Scripts\plexpipe inventory
-.\.venv\Scripts\plexpipe paths check
-.\.venv\Scripts\plexpipe export manifest
-Pop-Location
+try {
+  & $VenvPlex inventory
+  if ($LASTEXITCODE -ne 0) { throw "plexpipe inventory failed with exit code $LASTEXITCODE" }
+  & $VenvPlex paths check
+  if ($LASTEXITCODE -ne 0) { throw "plexpipe paths check failed with exit code $LASTEXITCODE" }
+  & $VenvPlex export manifest
+  if ($LASTEXITCODE -ne 0) { throw "plexpipe export manifest failed with exit code $LASTEXITCODE" }
+}
+finally {
+  Pop-Location
+}
 
 Write-Host "Done. Setup does not create or modify Plex libraries."
