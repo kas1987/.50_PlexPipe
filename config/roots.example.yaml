@@ -1,0 +1,8 @@
+# Copy to config/roots.yaml after filling in values.
+plex:
+  baseurl: "http://127.0.0.1:32400"
+  # token: store in config/local/plex.env — not here
+libraries:
+  movies: "E:\\.50_PlexPipe\\media\\movies"
+  tv: "E:\\.50_PlexPipe\\media\\tv"
+  incoming: "E:\\.50_PlexPipe\\media\\incoming"

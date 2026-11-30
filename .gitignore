@@ -1,0 +1,15 @@
+# Large media — not versioned (robocopy/rsync for migration)
+/media/**/*
+!/media/movies/.gitkeep
+!/media/tv/.gitkeep
+!/media/incoming/.gitkeep
+
+# Secrets
+/config/local/*
+!/config/local/.gitignore
+
+# Runtime artifacts
+/state/
+
+# Machine-specific
+/config/roots.yaml
