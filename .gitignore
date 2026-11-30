@@ -10,6 +10,15 @@
 
 # Runtime artifacts
 /state/
-
-# Machine-specific
 /config/roots.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

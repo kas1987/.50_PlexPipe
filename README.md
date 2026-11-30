@@ -1,31 +1,40 @@
-# PlexPipe runtime root (E:)
+<img src="assets/icon.svg" width="64" height="64" alt="">
 
-Canonical on-disk home for PlexPipe **media paths**, **config templates**, and **migration exports**.
+# PlexPipe
 
-| Repo | Role |
-|------|------|
-| [kas1987/plexpipe](https://github.com/kas1987/plexpipe) | Application source, specs, wayfinder map (`.scratch/`) |
-| [kas1987/.50_PlexPipe](https://github.com/kas1987/.50_PlexPipe) | This tree — paths, examples, exports (no media blobs) |
+One repository for the PlexPipe CLI, specs, and the Windows runtime tree.
+
+**Local checkout and runtime root:** `E:\.50_PlexPipe`  
+**Remote:** [kas1987/.50_PlexPipe](https://github.com/kas1987/.50_PlexPipe)
+
+Media files under `media/` stay on disk and are not committed. Plex remains the media server.
+
+**Agent setup:** [AGENTS.md](AGENTS.md) · **Wayfinder:** [.scratch/plexpipe-e50/map.md](.scratch/plexpipe-e50/map.md)
 
 ## Layout
 
 | Path | Role |
 |------|------|
+| `src/plexpipe` | CLI |
+| `.scratch/plexpipe-e50` | Spec and wayfinder tickets |
 | `media/movies` | Plex movie library root |
 | `media/tv` | Plex TV library root |
 | `media/incoming` | Manual / laptop spillover staging |
-| `config/` | PlexPipe configuration (`roots.yaml`, examples) |
+| `config/` | Configuration templates (`roots.example.yaml`) |
 | `config/local/` | Secrets (Plex token) — gitignored |
 | `export/` | Migration manifests for Linux cutover |
 | `state/` | Runtime state written by PlexPipe — gitignored |
 
-## Config
+## Dev install
 
-Copy `config/roots.example.yaml` → `config/roots.yaml` and store the token in `config/local/plex.env`.
+```powershell
+cd E:\.50_PlexPipe
+python -m venv .venv
+.\.venv\Scripts\pip install -e .
+plexpipe --help
+```
 
-## Wayfinder
-
-Planning tickets live in the **plexpipe** repo: `.scratch/plexpipe-e50/map.md`.
+Copy `config/roots.example.yaml` → `config/roots.yaml` and store the token in `config/local/plex.env` or set `PLEX_TOKEN`. Setup preserves an existing `roots.yaml`. Plex libraries must already be wired to `media\movies`, `media\tv`, and `media\incoming`. Setup and the CLI do not create or modify libraries.
 
 ## Linux migration (target)
 
