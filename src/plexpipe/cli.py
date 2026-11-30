@@ -17,11 +17,17 @@ def main() -> None:
 @main.command("inventory")
 def inventory_cmd() -> None:
     """List Plex library sections and filesystem locations."""
-    cfg = load_roots()
-    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
-    for section in server.library.sections():
-        locs = ", ".join(section.locations) if section.locations else "(none)"
-        click.echo(f"{section.key}\t{section.type}\t{section.title}\t{locs}")
+    try:
+        cfg = load_roots()
+        server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+        sections = server.library.sections()
+        for section in sections:
+            locs = ", ".join(section.locations or []) or "(none)"
+            click.echo(f"{section.key}\t{section.type}\t{section.title}\t{locs}")
+    except SystemExit as exc:
+        raise click.ClickException(str(exc)) from exc
+    except Exception as exc:  # noqa: BLE001 — translate Plex/API failures at CLI boundary
+        raise click.ClickException(f"Plex inventory failed: {exc}") from exc
 
 
 @main.group("paths")
