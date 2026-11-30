@@ -1,0 +1,117 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import click
+from plexapi.server import PlexServer
+
+from plexpipe.config import load_roots, runtime_root
+
+
+@click.group()
+def main() -> None:
+    """PlexPipe — inventory, path checks, migration export."""
+
+
+@main.command("inventory")
+def inventory_cmd() -> None:
+    """List Plex library sections and filesystem locations."""
+    cfg = load_roots()
+    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+    for section in server.library.sections():
+        locs = ", ".join(section.locations) if section.locations else "(none)"
+        click.echo(f"{section.key}\t{section.type}\t{section.title}\t{locs}")
+
+
+@main.group("paths")
+def paths_group() -> None:
+    """Path reachability checks."""
+
+
+@paths_group.command("check")
+def paths_check() -> None:
+    """Check configured roots and Plex library locations."""
+    cfg = load_roots()
+    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+
+    click.echo("## configured libraries (roots.yaml)")
+    for name, path in cfg.libraries.items():
+        os_ok = path.exists()
+        try:
+            plex_ok = server.isBrowsable(str(path))
+        except Exception as exc:  # noqa: BLE001 — surface Plex errors to operator
+            plex_ok = False
+            click.echo(f"{name}\t{path}\tos={os_ok}\tplex_browse=error:{exc}")
+            continue
+        click.echo(f"{name}\t{path}\tos={os_ok}\tplex_browse={plex_ok}")
+
+    click.echo("\n## plex library locations")
+    for section in server.library.sections():
+        for loc in section.locations or []:
+            try:
+                plex_ok = server.isBrowsable(loc)
+            except Exception as exc:  # noqa: BLE001
+                plex_ok = False
+                click.echo(f"{section.title}\t{loc}\tplex_browse=error:{exc}")
+                continue
+            os_ok = Path(loc).exists()
+            click.echo(f"{section.title}\t{loc}\tos={os_ok}\tplex_browse={plex_ok}")
+
+
+@main.group("export")
+def export_group() -> None:
+    """Export migration artifacts."""
+
+
+@export_group.command("manifest")
+@click.option(
+    "--out",
+    type=click.Path(path_type=Path),
+    default=None,
+    help="Output JSON path (default: <runtime>/export/linux-path-map.json)",
+)
+def export_manifest(out: Path | None) -> None:
+    """Write linux-path-map.json for cutover."""
+    cfg = load_roots()
+    root = runtime_root()
+    template_path = root / "export" / "linux-path-map.example.json"
+    if template_path.is_file():
+        doc = json.loads(template_path.read_text(encoding="utf-8"))
+    else:
+        doc = {"version": 1, "library_roots": {}, "plexpipe_only": {}}
+
+    doc["library_roots"] = {
+        name: {
+            "windows": str(path),
+            "linux": f"/data/media/{name}",
+        }
+        for name, path in cfg.libraries.items()
+    }
+    doc.setdefault("runtime_root", {})["windows"] = str(root)
+    doc.setdefault("media_root", {})["windows"] = str(root / "media")
+
+    dest = out or (root / "export" / "linux-path-map.json")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+    click.echo(f"Wrote {dest}")
+
+
+@main.command("scan")
+@click.argument("section_key", type=int)
+@click.option("--apply", is_flag=True, help="Actually trigger Plex library scan.")
+@click.option("--path", default=None, help="Optional subpath for partial scan.")
+def scan_cmd(section_key: int, apply: bool, path: str | None) -> None:
+    """Trigger library scan (dry-run unless --apply)."""
+    if not apply:
+        click.echo("Dry run. Pass --apply to scan.")
+        return
+    cfg = load_roots()
+    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+    section = server.library.sectionByID(section_key)
+    if path:
+        section.update(path=path)
+        click.echo(f"Partial scan started: {section.title} path={path}")
+    else:
+        section.update()
+        click.echo(f"Scan started: {section.title}")
