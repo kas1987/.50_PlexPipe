@@ -59,11 +59,22 @@ def load_roots() -> RootsConfig:
         raise SystemExit(
             f"Missing {roots_path}. Copy roots.example.yaml to roots.yaml."
         )
-    data = yaml.safe_load(roots_path.read_text(encoding="utf-8")) or {}
+    try:
+        data = yaml.safe_load(roots_path.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError) as exc:
+        raise SystemExit(f"Could not read {roots_path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise SystemExit(f"Invalid {roots_path}: expected a YAML mapping.")
     plex = data.get("plex") or {}
+    if not isinstance(plex, dict):
+        raise SystemExit(f"Invalid {roots_path}: 'plex' must be a mapping.")
     baseurl = str(plex.get("baseurl", "http://127.0.0.1:32400"))
     token = resolve_token(root)
     libs_raw = data.get("libraries") or {}
+    if not isinstance(libs_raw, dict) or not libs_raw:
+        raise SystemExit(
+            f"No library roots configured in {roots_path}. Add entries under 'libraries'."
+        )
     libraries = {name: Path(str(path)) for name, path in libs_raw.items()}
     return RootsConfig(
         runtime_root=root,
