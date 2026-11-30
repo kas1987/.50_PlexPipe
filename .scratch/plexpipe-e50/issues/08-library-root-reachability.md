@@ -6,9 +6,11 @@ Triage: ready-for-agent
 
 **Blocked by:** 07: Plex inventory with safe configuration
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The paths check command reports configured roots and live Plex locations separately.
-- [ ] Each path reports operating-system existence and Plex browse status.
-- [ ] Missing paths, Plex browse failures, and browse exceptions are distinguishable in CLI output.
-- [ ] CLI behavior is covered with temporary filesystem state and a stub Plex server, including success and failure cases.
+- [x] The paths check command reports configured roots and live Plex locations separately.
+- [x] Each path reports operating-system existence and Plex browse status.
+- [x] Missing paths, Plex browse failures, and browse exceptions are distinguishable in CLI output.
+- [x] CLI behavior is covered with temporary filesystem state and a stub Plex server, including success and failure cases.
+
+Resolution: Integrated on `integration/plexpipe-v0`; covered by the full CLI behavior suite.

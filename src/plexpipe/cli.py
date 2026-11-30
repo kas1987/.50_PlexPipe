@@ -35,6 +35,16 @@ def paths_group() -> None:
     """Path reachability checks."""
 
 
+def _report_path_status(server: PlexServer, label: str, path: str) -> None:
+    os_ok = Path(path).exists()
+    try:
+        plex_ok = server.isBrowsable(path)
+    except Exception as exc:  # noqa: BLE001 — surface Plex errors to operator
+        click.echo(f"{label}\t{path}\tos={os_ok}\tplex_browse=error:{exc}")
+        return
+    click.echo(f"{label}\t{path}\tos={os_ok}\tplex_browse={plex_ok}")
+
+
 @paths_group.command("check")
 def paths_check() -> None:
     """Check configured roots and Plex library locations."""
@@ -49,14 +59,7 @@ def paths_check() -> None:
 
     click.echo("## configured libraries (roots.yaml)")
     for name, path in cfg.libraries.items():
-        os_ok = path.exists()
-        try:
-            plex_ok = server.isBrowsable(str(path))
-        except Exception as exc:  # noqa: BLE001 — surface Plex errors to operator
-            plex_ok = False
-            click.echo(f"{name}\t{path}\tos={os_ok}\tplex_browse=error:{exc}")
-            continue
-        click.echo(f"{name}\t{path}\tos={os_ok}\tplex_browse={plex_ok}")
+        _report_path_status(server, name, str(path))
 
     click.echo("\n## plex library locations")
     try:
@@ -65,15 +68,7 @@ def paths_check() -> None:
         raise click.ClickException(f"Plex library sections failed: {exc}") from exc
     for section in sections:
         for loc in section.locations or []:
-            os_ok = Path(loc).exists()
-            try:
-                plex_ok = server.isBrowsable(loc)
-            except Exception as exc:  # noqa: BLE001
-                click.echo(
-                    f"{section.title}\t{loc}\tos={os_ok}\tplex_browse=error:{exc}"
-                )
-                continue
-            click.echo(f"{section.title}\t{loc}\tos={os_ok}\tplex_browse={plex_ok}")
+            _report_path_status(server, section.title, loc)
 
 
 @main.group("export")

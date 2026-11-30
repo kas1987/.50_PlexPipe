@@ -6,11 +6,13 @@ Triage: ready-for-agent
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The CLI loads the runtime root from the default or an environment override and reads configured library roots and Plex connection settings.
-- [ ] The Plex token is resolved from the environment before the local token file, and is never required in tracked configuration.
-- [ ] Missing roots configuration or credentials produces a clear CLI error.
-- [ ] The inventory command reports each live section's identifier, type, title, and locations; empty locations are represented clearly.
-- [ ] Plex API failures are surfaced as actionable CLI errors.
-- [ ] CLI behavior is covered using temporary runtime configuration and a stub Plex server.
+- [x] The CLI loads the runtime root from the default or an environment override and reads configured library roots and Plex connection settings.
+- [x] The Plex token is resolved from the environment before the local token file, and is never required in tracked configuration.
+- [x] Missing roots configuration or credentials produces a clear CLI error.
+- [x] The inventory command reports each live section's identifier, type, title, and locations; empty locations are represented clearly.
+- [x] Plex API failures are surfaced as actionable CLI errors.
+- [x] CLI behavior is covered using temporary runtime configuration and a stub Plex server.
+
+Resolution: Integrated on `integration/plexpipe-v0`; covered by the full CLI behavior suite.

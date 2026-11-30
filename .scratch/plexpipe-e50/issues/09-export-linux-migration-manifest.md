@@ -6,10 +6,12 @@ Triage: ready-for-agent
 
 **Blocked by:** 07: Plex inventory with safe configuration
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The export manifest command writes the configured library roots and their Linux destinations to the default runtime export location.
-- [ ] The command accepts an explicit output destination.
-- [ ] The manifest identifies PlexPipe-only runtime paths separately from media library roots.
-- [ ] Export works when an example template is present and when it is absent.
-- [ ] CLI behavior and resulting manifest contents are verified using a temporary runtime root.
+- [x] The export manifest command writes the configured library roots and their Linux destinations to the default runtime export location.
+- [x] The command accepts an explicit output destination.
+- [x] The manifest identifies PlexPipe-only runtime paths separately from media library roots.
+- [x] Export works when an example template is present and when it is absent.
+- [x] CLI behavior and resulting manifest contents are verified using a temporary runtime root.
+
+Resolution: Integrated on `integration/plexpipe-v0`; covered by the full CLI behavior suite.

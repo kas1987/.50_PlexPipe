@@ -6,9 +6,11 @@ Triage: ready-for-agent
 
 **Blocked by:** 07: Plex inventory with safe configuration
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] A scan without `--apply` reports that it is a dry run and makes no Plex mutation.
-- [ ] A scan with `--apply` starts a scan for the selected Plex section.
-- [ ] An optional subpath is passed to Plex for a partial scan.
-- [ ] CLI behavior is verified with a stub Plex server for dry-run, full-scan, and partial-scan outcomes.
+- [x] A scan without `--apply` reports that it is a dry run and makes no Plex mutation.
+- [x] A scan with `--apply` starts a scan for the selected Plex section.
+- [x] An optional subpath is passed to Plex for a partial scan.
+- [x] CLI behavior is verified with a stub Plex server for dry-run, full-scan, and partial-scan outcomes.
+
+Resolution: Integrated on `integration/plexpipe-v0`; covered by the full CLI behavior suite.

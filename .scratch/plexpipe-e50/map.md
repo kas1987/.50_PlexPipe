@@ -2,7 +2,7 @@
 
 ## Destination
 
-A written **v0 spec** plus locked decisions for PlexPipe on Windows: canonical paths under `E:\.50_PlexPipe`, Plex library alignment, and a Linux migration map—so implementation can start without reorganizing media again at cutover.
+PlexPipe v0 is implemented on the `integration/plexpipe-v0` branch: canonical paths under `E:\.50_PlexPipe`, configured Plex library roots, CLI inventory and reachability, Linux migration export, and Apply-gated scans.
 
 ## Notes
 
@@ -22,7 +22,7 @@ A written **v0 spec** plus locked decisions for PlexPipe on Windows: canonical p
 
 ## Spec
 
-- [PlexPipe v0 spec](spec.md) — buildable from locked decisions; hand off to `/to-tickets` when map is clear.
+- [PlexPipe v0 spec](spec.md) — implemented; see tickets 07–10 for resolved CLI behavior slices.
 
 ## Not yet specified
 
