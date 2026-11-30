@@ -94,8 +94,15 @@ def export_manifest(out: Path | None) -> None:
         }
         for name, path in cfg.libraries.items()
     }
-    doc.setdefault("runtime_root", {})["windows"] = str(root)
-    doc.setdefault("media_root", {})["windows"] = str(root / "media")
+    doc["runtime_root"] = {"windows": str(root), "linux": "/opt/plexpipe"}
+    doc["media_root"] = {"windows": str(root / "media"), "linux": "/data/media"}
+    doc["plexpipe_only"] = {
+        name: {
+            "windows": str(root / name),
+            "linux": f"/opt/plexpipe/{name}",
+        }
+        for name in ("config", "export", "state")
+    }
 
     dest = out or (root / "export" / "linux-path-map.json")
     dest.parent.mkdir(parents=True, exist_ok=True)

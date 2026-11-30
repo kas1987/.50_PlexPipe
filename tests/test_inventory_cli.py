@@ -118,6 +118,49 @@ def test_token_environment_takes_precedence_over_local_token_file(tmp_path, monk
     assert observed == ["environment-token"]
 
 
+def test_manifest_exports_default_linux_mapping_without_template(tmp_path, monkeypatch):
+    runtime = configure_runtime(tmp_path, monkeypatch)
+    result = CliRunner().invoke(cli.main, ["export", "manifest"])
+
+    assert result.exit_code == 0, result.output
+    manifest_path = runtime / "export" / "linux-path-map.json"
+    assert manifest_path.is_file()
+    manifest = __import__("json").loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["library_roots"] == {
+        "movies": {"windows": str(tmp_path / "Movies"), "linux": "/data/media/movies"}
+    }
+    assert manifest["runtime_root"] == {
+        "windows": str(runtime), "linux": "/opt/plexpipe"
+    }
+    assert manifest["media_root"] == {
+        "windows": str(runtime / "media"), "linux": "/data/media"
+    }
+    assert manifest["plexpipe_only"] == {
+        name: {"windows": str(runtime / name), "linux": f"/opt/plexpipe/{name}"}
+        for name in ("config", "export", "state")
+    }
+
+
+def test_manifest_uses_explicit_output_and_preserves_template_fields(tmp_path, monkeypatch):
+    runtime = configure_runtime(tmp_path, monkeypatch)
+    export_dir = runtime / "export"
+    export_dir.mkdir()
+    (export_dir / "linux-path-map.example.json").write_text(
+        '{"version": 7, "operator_note": "keep me"}\n', encoding="utf-8"
+    )
+    destination = tmp_path / "archive" / "migration.json"
+
+    result = CliRunner().invoke(cli.main, ["export", "manifest", "--out", str(destination)])
+
+    assert result.exit_code == 0, result.output
+    assert destination.is_file()
+    manifest = __import__("json").loads(destination.read_text(encoding="utf-8"))
+    assert manifest["version"] == 7
+    assert manifest["operator_note"] == "keep me"
+    assert manifest["plexpipe_only"]["config"]["linux"] == "/opt/plexpipe/config"
+    assert not (export_dir / "linux-path-map.json").exists()
+
+
 def test_inventory_uses_local_token_when_environment_is_unset(tmp_path, monkeypatch):
     runtime = configure_runtime(tmp_path, monkeypatch)
     monkeypatch.delenv("PLEX_TOKEN")
