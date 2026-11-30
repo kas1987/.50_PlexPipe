@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "runtime_root": {
+    "windows": "E:\\.50_PlexPipe",
+    "linux": "/opt/plexpipe"
+  },
+  "media_root": {
+    "windows": "E:\\.50_PlexPipe\\media",
+    "linux": "/data/media"
+  },
+  "library_roots": {
+    "movies": {
+      "windows": "E:\\.50_PlexPipe\\media\\movies",
+      "linux": "/data/media/movies"
+    },
+    "tv": {
+      "windows": "E:\\.50_PlexPipe\\media\\tv",
+      "linux": "/data/media/tv"
+    },
+    "incoming": {
+      "windows": "E:\\.50_PlexPipe\\media\\incoming",
+      "linux": "/data/media/incoming"
+    }
+  },
+  "plexpipe_only": {
+    "config": {
+      "windows": "E:\\.50_PlexPipe\\config",
+      "linux": "/opt/plexpipe/config"
+    },
+    "export": {
+      "windows": "E:\\.50_PlexPipe\\export",
+      "linux": "/opt/plexpipe/export"
+    },
+    "state": {
+      "windows": "E:\\.50_PlexPipe\\state",
+      "linux": "/opt/plexpipe/state"
+    }
+  }
+}
