@@ -250,3 +250,72 @@ def test_inventory_uses_local_token_when_environment_is_unset(tmp_path, monkeypa
 
     assert result.exit_code == 0
     assert observed == ["local-token"]
+
+
+def test_scan_without_apply_is_a_dry_run_and_does_not_contact_plex(tmp_path, monkeypatch):
+    configure_runtime(tmp_path, monkeypatch)
+    monkeypatch.setattr(
+        cli,
+        "PlexServer",
+        lambda *_args: pytest.fail("dry-run must not contact Plex"),
+    )
+
+    result = CliRunner().invoke(cli.main, ["scan", "7"])
+
+    assert result.exit_code == 0
+    assert "Dry run" in result.output
+    assert "Pass --apply" in result.output
+
+
+def test_scan_with_apply_starts_full_scan_for_selected_section(tmp_path, monkeypatch):
+    configure_runtime(tmp_path, monkeypatch)
+    updates = []
+
+    class Section:
+        title = "Movies"
+
+        def update(self, **kwargs):
+            updates.append(kwargs)
+
+    class Library:
+        def sectionByID(self, section_key):
+            assert section_key == 7
+            return Section()
+
+    class Server:
+        library = Library()
+
+    monkeypatch.setattr(cli, "PlexServer", lambda *_args: Server())
+    result = CliRunner().invoke(cli.main, ["scan", "7", "--apply"])
+
+    assert result.exit_code == 0
+    assert updates == [{}]
+    assert "Scan started: Movies" in result.output
+
+
+def test_scan_with_apply_passes_subpath_for_partial_scan(tmp_path, monkeypatch):
+    configure_runtime(tmp_path, monkeypatch)
+    updates = []
+
+    class Section:
+        title = "Movies"
+
+        def update(self, **kwargs):
+            updates.append(kwargs)
+
+    class Library:
+        def sectionByID(self, section_key):
+            assert section_key == 7
+            return Section()
+
+    class Server:
+        library = Library()
+
+    monkeypatch.setattr(cli, "PlexServer", lambda *_args: Server())
+    result = CliRunner().invoke(
+        cli.main, ["scan", "7", "--apply", "--path", r"E:\\Media\\Movies\\2024"]
+    )
+
+    assert result.exit_code == 0
+    assert updates == [{"path": r"E:\\Media\\Movies\\2024"}]
+    assert "Partial scan started: Movies" in result.output
