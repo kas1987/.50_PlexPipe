@@ -55,13 +55,14 @@ def paths_check() -> None:
     click.echo("\n## plex library locations")
     for section in server.library.sections():
         for loc in section.locations or []:
+            os_ok = Path(loc).exists()
             try:
                 plex_ok = server.isBrowsable(loc)
             except Exception as exc:  # noqa: BLE001
-                plex_ok = False
-                click.echo(f"{section.title}\t{loc}\tplex_browse=error:{exc}")
+                click.echo(
+                    f"{section.title}\t{loc}\tos={os_ok}\tplex_browse=error:{exc}"
+                )
                 continue
-            os_ok = Path(loc).exists()
             click.echo(f"{section.title}\t{loc}\tos={os_ok}\tplex_browse={plex_ok}")
 
 

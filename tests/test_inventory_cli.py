@@ -118,6 +118,75 @@ def test_token_environment_takes_precedence_over_local_token_file(tmp_path, monk
     assert observed == ["environment-token"]
 
 
+def test_paths_check_reports_configured_and_live_reachability(tmp_path, monkeypatch):
+    configured = configure_runtime(tmp_path, monkeypatch)
+    existing = tmp_path / "Movies"
+    existing.mkdir()
+    missing = tmp_path / "Missing"
+
+    class Section:
+        title = "Movies"
+        locations = [str(existing), str(missing)]
+
+    class Library:
+        def sections(self):
+            return [Section()]
+
+    class Server:
+        library = Library()
+
+        def isBrowsable(self, path):
+            if path == str(missing):
+                return False
+            return True
+
+    monkeypatch.setattr(cli, "PlexServer", lambda *_args: Server())
+    result = CliRunner().invoke(cli.main, ["paths", "check"])
+
+    assert result.exit_code == 0
+    assert "## configured libraries (roots.yaml)" in result.output
+    assert f"movies\t{existing}\tos=True\tplex_browse=True" in result.output
+    assert "## plex library locations" in result.output
+    assert f"Movies\t{existing}\tos=True\tplex_browse=True" in result.output
+    assert f"Movies\t{missing}\tos=False\tplex_browse=False" in result.output
+
+
+def test_paths_check_distinguishes_browse_failures_and_exceptions(tmp_path, monkeypatch):
+    runtime = configure_runtime(tmp_path, monkeypatch)
+    missing = tmp_path / "Movies"
+    configured = tmp_path / "Configured"
+    configured.mkdir()
+    (runtime / "config" / "roots.yaml").write_text(
+        yaml.safe_dump({"libraries": {"configured": str(configured)}}),
+        encoding="utf-8",
+    )
+
+    class Section:
+        title = "Movies"
+        locations = ["Z:/Unavailable"]
+
+    class Library:
+        def sections(self):
+            return [Section()]
+
+    class Server:
+        library = Library()
+
+        def isBrowsable(self, path):
+            if path == str(configured):
+                raise RuntimeError("Plex cannot browse configured root")
+            if path == str(missing):
+                return False
+            raise RuntimeError("Plex cannot browse location")
+
+    monkeypatch.setattr(cli, "PlexServer", lambda *_args: Server())
+    result = CliRunner().invoke(cli.main, ["paths", "check"])
+
+    assert result.exit_code == 0
+    assert f"configured\t{configured}\tos=True\tplex_browse=error:Plex cannot browse configured root" in result.output
+    assert "Movies\tZ:/Unavailable\tos=False\tplex_browse=error:Plex cannot browse location" in result.output
+
+
 def test_inventory_uses_local_token_when_environment_is_unset(tmp_path, monkeypatch):
     runtime = configure_runtime(tmp_path, monkeypatch)
     monkeypatch.delenv("PLEX_TOKEN")
