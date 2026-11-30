@@ -1,5 +1,7 @@
 # 10: Require Apply mode for Plex scans
 
+Triage: ready-for-agent
+
 **What to build:** The operator can preview a requested Plex library scan safely, then explicitly start a full or partial scan by passing Apply mode.
 
 **Blocked by:** 07: Plex inventory with safe configuration

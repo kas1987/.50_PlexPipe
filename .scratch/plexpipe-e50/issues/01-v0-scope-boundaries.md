@@ -1,5 +1,7 @@
 # PlexPipe v0 scope boundaries
 
+Triage: needs-triage
+
 Type: grilling  
 Status: resolved  
 Blocked by:

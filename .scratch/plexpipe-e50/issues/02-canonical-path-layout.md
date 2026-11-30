@@ -1,5 +1,7 @@
 # Canonical path layout on E:
 
+Triage: needs-triage
+
 Type: grilling  
 Status: resolved  
 Blocked by: 01

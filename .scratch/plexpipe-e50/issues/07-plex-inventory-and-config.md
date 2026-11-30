@@ -1,5 +1,7 @@
 # 07: Plex inventory with safe configuration
 
+Triage: ready-for-agent
+
 **What to build:** The operator can configure PlexPipe and inspect the live Plex library sections, types, and locations from the CLI, with actionable results when configuration or the Plex API is unavailable.
 
 **Blocked by:** None (can start immediately)

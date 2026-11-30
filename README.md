@@ -17,4 +17,8 @@ python -m venv .venv
 plexpipe --help
 ```
 
-Configure `E:\.50_PlexPipe\config\roots.yaml` and `config\local\plex.env` first (see runtime repo `config/README.md`).
+Configure `E:\.50_PlexPipe\config\roots.yaml` with the canonical roots
+`media\movies`, `media\tv`, and `media\incoming`; store the Plex token in
+`config\local\plex.env` or set `PLEX_TOKEN`. Setup preserves an existing
+`roots.yaml`. Plex libraries must already be wired to those roots: PlexPipe
+setup and the CLI do not create or modify libraries.

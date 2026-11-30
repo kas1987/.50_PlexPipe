@@ -1,5 +1,7 @@
 # 08: Check library-root reachability
 
+Triage: ready-for-agent
+
 **What to build:** The operator can compare configured library roots and live Plex locations, seeing whether each path exists on the media host and whether Plex can browse it.
 
 **Blocked by:** 07: Plex inventory with safe configuration

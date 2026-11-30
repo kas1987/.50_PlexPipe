@@ -69,13 +69,23 @@ def load_roots() -> RootsConfig:
     if not isinstance(plex, dict):
         raise SystemExit(f"Invalid {roots_path}: 'plex' must be a mapping.")
     baseurl = str(plex.get("baseurl", "http://127.0.0.1:32400"))
-    token = resolve_token(root)
     libs_raw = data.get("libraries") or {}
     if not isinstance(libs_raw, dict) or not libs_raw:
         raise SystemExit(
             f"No library roots configured in {roots_path}. Add entries under 'libraries'."
         )
     libraries = {name: Path(str(path)) for name, path in libs_raw.items()}
+    expected = {name: root / "media" / name for name in ("movies", "tv", "incoming")}
+    if set(libraries) != set(expected):
+        raise SystemExit(
+            f"Invalid library roots in {roots_path}: configure exactly movies, tv, and incoming."
+        )
+    for name, expected_path in expected.items():
+        if libraries[name] != expected_path:
+            raise SystemExit(
+                f"Invalid '{name}' library root in {roots_path}: expected {expected_path}."
+            )
+    token = resolve_token(root)
     return RootsConfig(
         runtime_root=root,
         plex=PlexConfig(baseurl=baseurl, token=token),

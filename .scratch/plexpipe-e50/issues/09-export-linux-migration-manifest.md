@@ -1,5 +1,7 @@
 # 09: Export the Linux migration manifest
 
+Triage: ready-for-agent
+
 **What to build:** The operator can export a machine-readable mapping from configured Windows library roots to their planned Linux destinations, while keeping PlexPipe-only runtime paths distinct from media roots.
 
 **Blocked by:** 07: Plex inventory with safe configuration

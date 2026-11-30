@@ -38,8 +38,14 @@ def paths_group() -> None:
 @paths_group.command("check")
 def paths_check() -> None:
     """Check configured roots and Plex library locations."""
-    cfg = load_roots()
-    server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+    try:
+        cfg = load_roots()
+    except SystemExit as exc:
+        raise click.ClickException(str(exc)) from exc
+    try:
+        server = PlexServer(cfg.plex.baseurl, cfg.plex.token)
+    except Exception as exc:  # noqa: BLE001
+        raise click.ClickException(f"Plex connection failed: {exc}") from exc
 
     click.echo("## configured libraries (roots.yaml)")
     for name, path in cfg.libraries.items():
@@ -53,7 +59,11 @@ def paths_check() -> None:
         click.echo(f"{name}\t{path}\tos={os_ok}\tplex_browse={plex_ok}")
 
     click.echo("\n## plex library locations")
-    for section in server.library.sections():
+    try:
+        sections = server.library.sections()
+    except Exception as exc:  # noqa: BLE001
+        raise click.ClickException(f"Plex library sections failed: {exc}") from exc
+    for section in sections:
         for loc in section.locations or []:
             os_ok = Path(loc).exists()
             try:
@@ -84,7 +94,19 @@ def export_manifest(out: Path | None) -> None:
     root = runtime_root()
     template_path = root / "export" / "linux-path-map.example.json"
     if template_path.is_file():
-        doc = json.loads(template_path.read_text(encoding="utf-8"))
+        try:
+            doc = json.loads(template_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise click.ClickException(f"Invalid migration template {template_path}: {exc}") from exc
+        if not isinstance(doc, dict):
+            raise click.ClickException(
+                f"Invalid migration template {template_path}: expected a JSON object."
+            )
+        for key in ("library_roots", "plexpipe_only"):
+            if key in doc and not isinstance(doc[key], dict):
+                raise click.ClickException(
+                    f"Invalid migration template {template_path}: '{key}' must be a JSON object."
+                )
     else:
         doc = {"version": 1, "library_roots": {}, "plexpipe_only": {}}
 

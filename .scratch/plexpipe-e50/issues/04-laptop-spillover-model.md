@@ -1,5 +1,7 @@
 # Laptop spillover model
 
+Triage: needs-triage
+
 Type: grilling  
 Status: resolved  
 Blocked by: 02
